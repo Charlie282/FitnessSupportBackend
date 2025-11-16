@@ -1,0 +1,9 @@
+.env
+node_modules/
+*.log
+*.pem
+generate-certs.js
+dist/
+build/
+.DS_Store
+Thumbs.db
