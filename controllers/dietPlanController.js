@@ -36,6 +36,7 @@ class DietPlanController {
 
             // If not found, get user's physical details
             const physicalDetails = await PhysicalDetails.findOne({ userId });
+            console.log("Physical details:", physicalDetails);
 
             if (!physicalDetails) {
                 return res.status(404).json({

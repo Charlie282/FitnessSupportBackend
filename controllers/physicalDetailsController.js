@@ -53,6 +53,27 @@ const savePhysicalDetails = async (req, res, next) => {
   }
 };
 
+const getPhysicalDetails = async (req, res, next) => {
+  try {
+    const userId = req.user.id;
+    const physicalDetails = await PhysicalDetails.findOne({ userId });
+
+    if (!physicalDetails) {
+      return res.status(404).json({
+        message: "Physical details not found"
+      });
+    }
+
+    return res.status(200).json({
+      message: "Physical details retrieved successfully",
+      data: physicalDetails
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
 module.exports = {
-  savePhysicalDetails
+  savePhysicalDetails,
+  getPhysicalDetails
 };
