@@ -3,16 +3,15 @@ class GeminiService {
     try {
       const prompt = `${instruction}
 
-User Details:
-Age: ${userDetails?.age || 'N/A'}
-Weight: ${userDetails?.weight || 'N/A'} kg
-Height: ${userDetails?.height || 'N/A'} cm
-Goal: ${userDetails?.goal || 'N/A'}
+      User Details:
+      Age: ${userDetails?.age || 'N/A'}
+      Weight: ${userDetails?.weight || 'N/A'} kg
+      Height: ${userDetails?.height || 'N/A'} cm
 
-User Message: ${userMessage}
+      User Message: ${userMessage}
 
-Please provide a helpful, personalized response based on the user's details and message.`;
-
+      Please provide a helpful, personalized response based on the user's details and message.`;
+      console.log("prompt", prompt)
       const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${process.env.GEMINI_API_KEY}`, {
         method: 'POST',
         headers: {

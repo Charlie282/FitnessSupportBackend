@@ -3,7 +3,7 @@ const mongoose = require("mongoose");
 
 const getExperts = async (req, res, next) => {
   try {
-    const experts = await Expert.find({});
+    const experts = await Expert.find();
     console.log("experts" , experts)
     return res.status(200).json({
       message: "Experts retrieved successfully",

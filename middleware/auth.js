@@ -20,7 +20,7 @@ const authenticate = (req, res, next) => {
     }
 
     if (!token) {
-      return res.status(401).json({ message: "No token provided" });
+      return res.status(403).json({ message: "No token provided" });
     }
 
     // Verify token
@@ -31,7 +31,7 @@ const authenticate = (req, res, next) => {
 
     next();
   } catch (error) {
-    return res.status(401).json({ message: error.message || "Invalid token" });
+    return res.status(403).json({ message: error.message || "Invalid token" });
   }
 };
 

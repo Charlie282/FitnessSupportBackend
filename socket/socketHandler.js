@@ -53,7 +53,7 @@ const initializeSocket = (io) => {
     }
   });
 
-  io.on("connection", socket => {
+  io.on("connection", async socket => {
     // Store io instance for use in handlers
     const socketIO = io;
     // eslint-disable-next-line no-console
@@ -65,6 +65,31 @@ const initializeSocket = (io) => {
     // If support staff, join support staff room
     if (socket.user.type === "support_staff") {
       socket.join("support_staff_room");
+    }
+
+    // Fetch and store physical details for regular users on connection
+    if (socket.user.type === "user") {
+      try {
+        const PhysicalDetails = require("../models/physicalDetails");
+
+        // Get userId from query parameters or fall back to authenticated user id
+        const userId = socket.handshake.query?.userid || socket.user.id;
+
+        // eslint-disable-next-line no-console
+        console.log(`Fetching physical details for userId: ${userId}`);
+
+        const physicalDetails = await PhysicalDetails.findOne({ userId: userId });
+
+        // Store physical details in socket object for reuse
+        socket.physicalDetails = physicalDetails;
+
+        // eslint-disable-next-line no-console
+        console.log(`Physical details ${physicalDetails ? 'loaded' : 'not found'} for user: ${socket.user.email}`);
+      } catch (error) {
+        // eslint-disable-next-line no-console
+        console.error("Error fetching physical details:", error);
+        socket.physicalDetails = null;
+      }
     }
 
     // Handle joining a conversation
@@ -93,14 +118,14 @@ const initializeSocket = (io) => {
       try {
         const Expert = require("../models/expert");
         const expert = await Expert.findOne({ expertId });
-        
+
         if (!expert) {
           return socket.emit("error", { message: "Expert not found" });
         }
 
         const conversationId = `user_${socket.user.id}_expert_${expertId}`;
         socket.join(conversationId);
-        
+
         socket.emit("expert_connected", {
           conversationId,
           expert: {
@@ -116,7 +141,7 @@ const initializeSocket = (io) => {
     });
 
     // Handle sending message to expert
-    socket.on("send_message_to_expert", async ({ expertId, message, userDetails }) => {
+    socket.on("send_message_to_expert", async ({ expertId, message }) => {
       try {
         if (!message || !message.trim()) {
           return socket.emit("error", { message: "Message cannot be empty" });
@@ -125,13 +150,13 @@ const initializeSocket = (io) => {
         const Expert = require("../models/expert");
         const geminiService = require("../services/geminiService");
         const expert = await Expert.findOne({ expertId });
-        
+
         if (!expert) {
           return socket.emit("error", { message: "Expert not found" });
         }
 
         const conversationId = `user_${socket.user.id}_expert_${expertId}`;
-        
+
         // Emit user message
         socket.emit("message_sent", {
           conversationId,
@@ -141,15 +166,19 @@ const initializeSocket = (io) => {
             timestamp: new Date()
           }
         });
-        
+
+        // Use physical details stored in socket object
+        // eslint-disable-next-line no-console
+        console.log("Using stored physical details:", socket.physicalDetails);
+
         // Generate AI response using Gemini
         try {
           const aiResponse = await geminiService.generateResponse(
             expert.instruction,
             message,
-            userDetails
+            socket.physicalDetails
           );
-          
+
           socket.emit("expert_response", {
             conversationId,
             message: {
@@ -170,7 +199,7 @@ const initializeSocket = (io) => {
             }
           });
         }
-        
+
       } catch (error) {
         socket.emit("error", { message: "Failed to send message to expert" });
       }

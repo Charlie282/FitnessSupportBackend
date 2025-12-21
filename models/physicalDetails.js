@@ -23,11 +23,6 @@ const physicalDetailsSchema = new mongoose.Schema({
     type: String,
     enum: ["male", "female", "other"],
     required: true
-  },
-  activityLevel: {
-    type: String,
-    enum: ["sedentary", "light", "moderate", "active", "very_active"],
-    required: true
   }
 }, {
   timestamps: true

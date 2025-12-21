@@ -4,6 +4,7 @@ const cookieParser = require("cookie-parser");
 const userRoutes = require("./routes/userRoutes");
 const supportStaffRoutes = require("./routes/supportStaffRoutes");
 const expertsRoutes = require("./routes/expertsRoutes");
+const dietPlanRoutes = require("./routes/dietPlanRoutes");
 
 const app = express();
 
@@ -17,6 +18,7 @@ app.use(cookieParser());
 app.use("/api", userRoutes);
 app.use("/api", supportStaffRoutes);
 app.use("/api", expertsRoutes);
+app.use("/api/diet-plan", dietPlanRoutes);
 
 // Catch-all for non-existent API endpoints
 app.use("/api", (req, res) => {

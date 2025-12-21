@@ -1,0 +1,242 @@
+/**
+ * Diet Plan API Test Examples
+ * 
+ * Use these examples with Postman, Thunder Client, or any HTTP client
+ * Replace {{BASE_URL}} with your actual backend URL
+ * Replace {{TOKEN}} with a valid JWT token
+ */
+
+// ============================================
+// 1. GET OR CREATE DIET PLAN (Main Endpoint)
+// ============================================
+
+// Request
+POST {{BASE_URL}}/api/diet-plan/get-or-create
+Headers:
+  Authorization: Bearer {{TOKEN}}
+  Content-Type: application/json
+
+Body:
+{
+  "planType": "weight_loss"
+}
+
+// Expected Response (First Time - New Plan):
+{
+  "success": true,
+  "message": "Diet plan created and saved successfully",
+  "fromCache": false,
+  "data": {
+    "_id": "507f1f77bcf86cd799439011",
+    "userId": "507f191e810c19729de860ea",
+    "planType": "weight_loss",
+    "targetCalories": 1800,
+    "meals": [...],
+    "macroTargets": {
+      "protein": 135,
+      "carbs": 180,
+      "fats": 50
+    },
+    "guidelines": [...],
+    "createdAt": "2025-12-20T18:00:00.000Z",
+    "updatedAt": "2025-12-20T18:00:00.000Z"
+  }
+}
+
+// Expected Response (Subsequent Calls - Cached):
+{
+  "success": true,
+  "message": "Diet plan retrieved from database",
+  "fromCache": true,
+  "data": {...}
+}
+
+
+// ============================================
+// 2. GET EXISTING DIET PLAN
+// ============================================
+
+// Request
+GET {{BASE_URL}}/api/diet-plan?planType=weight_loss
+Headers:
+  Authorization: Bearer {{TOKEN}}
+
+// Expected Response:
+{
+  "success": true,
+  "data": {...}
+}
+
+
+// ============================================
+// 3. DELETE DIET PLAN (For Regeneration)
+// ============================================
+
+// Request
+DELETE {{BASE_URL}}/api/diet-plan
+Headers:
+  Authorization: Bearer {{TOKEN}}
+  Content-Type: application/json
+
+Body:
+{
+  "planType": "weight_loss"
+}
+
+// Expected Response:
+{
+  "success": true,
+  "message": "Diet plan deleted successfully"
+}
+
+
+// ============================================
+// TEST ALL THREE PLAN TYPES
+// ============================================
+
+// Weight Loss Plan
+POST {{BASE_URL}}/api/diet-plan/get-or-create
+Body: { "planType": "weight_loss" }
+
+// Weight Gain Plan
+POST {{BASE_URL}}/api/diet-plan/get-or-create
+Body: { "planType": "weight_gain" }
+
+// Maintain Weight Plan
+POST {{BASE_URL}}/api/diet-plan/get-or-create
+Body: { "planType": "maintain_weight" }
+
+
+// ============================================
+// ERROR SCENARIOS TO TEST
+// ============================================
+
+// 1. Invalid Plan Type
+POST {{BASE_URL}}/api/diet-plan/get-or-create
+Body: { "planType": "invalid_type" }
+// Expected: 400 Bad Request
+
+// 2. Missing Physical Details
+// (Test with a user who hasn't completed their profile)
+POST {{BASE_URL}}/api/diet-plan/get-or-create
+Body: { "planType": "weight_loss" }
+// Expected: 404 Not Found
+
+// 3. No Authentication
+POST {{BASE_URL}}/api/diet-plan/get-or-create
+// (Without Authorization header)
+// Expected: 401 Unauthorized
+
+
+// ============================================
+// COMPLETE TEST FLOW
+// ============================================
+
+/*
+Step 1: Create a weight loss plan
+  POST /api/diet-plan/get-or-create
+  Body: { "planType": "weight_loss" }
+  Expected: fromCache: false (new plan created)
+
+Step 2: Request the same plan again
+  POST /api/diet-plan/get-or-create
+  Body: { "planType": "weight_loss" }
+  Expected: fromCache: true (retrieved from DB)
+
+Step 3: Get the plan using GET endpoint
+  GET /api/diet-plan?planType=weight_loss
+  Expected: Returns the same plan
+
+Step 4: Delete the plan
+  DELETE /api/diet-plan
+  Body: { "planType": "weight_loss" }
+  Expected: Success message
+
+Step 5: Request the plan again
+  POST /api/diet-plan/get-or-create
+  Body: { "planType": "weight_loss" }
+  Expected: fromCache: false (new plan generated)
+*/
+
+
+// ============================================
+// JAVASCRIPT FETCH EXAMPLES
+// ============================================
+
+// Example 1: Get or Create Diet Plan
+async function getDietPlan() {
+  const token = localStorage.getItem('authToken');
+  
+  const response = await fetch('http://localhost:8000/api/diet-plan/get-or-create', {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${token}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      planType: 'weight_loss'
+    })
+  });
+  
+  const data = await response.json();
+  console.log(data);
+  
+  if (data.fromCache) {
+    console.log('Plan loaded from cache!');
+  } else {
+    console.log('New plan generated!');
+  }
+}
+
+// Example 2: Delete and Regenerate
+async function regenerateDietPlan() {
+  const token = localStorage.getItem('authToken');
+  
+  // Delete existing plan
+  await fetch('http://localhost:8000/api/diet-plan', {
+    method: 'DELETE',
+    headers: {
+      'Authorization': `Bearer ${token}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      planType: 'weight_loss'
+    })
+  });
+  
+  // Create new plan
+  const response = await fetch('http://localhost:8000/api/diet-plan/get-or-create', {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${token}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      planType: 'weight_loss'
+    })
+  });
+  
+  const data = await response.json();
+  console.log('New plan:', data);
+}
+
+
+// ============================================
+// CURL EXAMPLES
+// ============================================
+
+// Get or Create Plan
+curl -X POST http://localhost:8000/api/diet-plan/get-or-create \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"planType": "weight_loss"}'
+
+// Get Existing Plan
+curl -X GET "http://localhost:8000/api/diet-plan?planType=weight_loss" \
+  -H "Authorization: Bearer YOUR_TOKEN"
+
+// Delete Plan
+curl -X DELETE http://localhost:8000/api/diet-plan \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"planType": "weight_loss"}'

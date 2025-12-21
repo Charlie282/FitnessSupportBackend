@@ -18,7 +18,7 @@ router.post("/logout", authenticate, logoutUser);
 router.get("/profile", authenticate, getCurrentUser);
 
 // Physical details endpoint (requires authentication)
-router.post("/physical-details", authenticate, savePhysicalDetails);
+router.post("/physical-details",  savePhysicalDetails);
 
 module.exports = router;
 
